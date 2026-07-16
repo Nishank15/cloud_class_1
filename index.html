@@ -3,306 +3,335 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Hobbit | Interactive Spotlight</title>
+    <title>Apex Quant | Portfolio Optimization Engine</title>
     <style>
-        /* Modern Reset & CSS Variables */
         :root {
-            --primary: #d4af37; /* Gold */
-            --bg-dark: #0f141d;
-            --card-bg: rgba(255, 255, 255, 0.05);
-            --text-light: #f3f4f6;
+            --bg-main: #0b0f19;
+            --bg-card: #141b2d;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --text-main: #f3f4f6;
             --text-muted: #9ca3af;
+            --border: rgba(255, 255, 255, 0.08);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: 'Courier New', Courier, monospace; /* Gives it that raw terminal feel */
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            line-height: 1.6;
-            overflow-x: hidden;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
         }
 
-        /* Animated Background Elements */
-        body::before {
-            content: '';
-            position: fixed;
-            top: -10%;
-            left: -10%;
-            width: 120%;
-            height: 120%;
-            background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        /* Hero Header */
+        /* Top Navigation/Status Bar */
         header {
-            text-align: center;
-            padding: 80px 20px 40px;
-            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 20px;
         }
 
-        h1 {
-            font-size: 3rem;
-            color: var(--primary);
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
-            animation: fadeInDown 1s ease-out;
-        }
-
-        .subtitle {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            margin-top: 10px;
-            font-weight: 300;
+        .logo {
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: var(--accent-green);
             letter-spacing: 2px;
         }
 
-        /* Main Layout */
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
+        .system-status {
+            font-size: 0.85rem;
+            color: var(--text-muted);
         }
 
-        /* Grid for Book Info and Quote Generator */
-        .grid {
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 30px;
-            margin-bottom: 40px;
+            gap: 20px;
         }
 
-        @media (min-width: 768px) {
-            .grid {
-                grid-template-columns: 3fr 2fr;
+        @media (min-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 2fr 1fr;
             }
         }
 
-        /* Cool Glassmorphism Cards */
         .card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            transition: transform 0.3s ease, border-color 0.3s ease;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 25px;
         }
 
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(212, 175, 55, 0.4);
-        }
-
-        h2, h3 {
-            color: var(--primary);
-            margin-bottom: 15px;
-            font-weight: 600;
-        }
-
-        p {
-            margin-bottom: 15px;
-            color: #d1d5db;
-        }
-
-        /* Interactive Quote Box Styling */
-        .quote-box {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            text-align: center;
-            background: linear-gradient(135deg, rgba(212,175,55,0.05) 0%, rgba(0,0,0,0) 100%);
-        }
-
-        #quote-text {
-            font-style: italic;
+        h2 {
             font-size: 1.1rem;
-            min-height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-light);
-            transition: opacity 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
         }
 
-        #quote-author {
-            font-weight: bold;
-            color: var(--primary);
-            margin-top: 10px;
+        /* Allocation Controls (Sliders) */
+        .slider-group {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
             font-size: 0.9rem;
         }
 
-        /* Cool Button Design */
-        .btn {
-            background: transparent;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            padding: 12px 24px;
-            border-radius: 30px;
-            font-weight: bold;
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-blue);
             cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
-            margin-top: 20px;
-            outline: none;
         }
 
-        .btn:hover {
-            background: var(--primary);
-            color: var(--bg-dark);
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        /* Analytics Metric Row */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
         }
 
-        /* Interactive Character Tabs/Accordion */
-        .character-card {
-            margin-bottom: 15px;
-            border-left: 4px solid var(--primary);
+        .metric-tile {
             background: rgba(255, 255, 255, 0.02);
-            padding: 15px 20px;
-            border-radius: 0 8px 8px 0;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-
-        .character-card:hover {
-            background: rgba(212, 175, 55, 0.05);
-        }
-
-        .character-name {
-            font-weight: bold;
-            color: var(--primary);
-        }
-
-        /* Animations */
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        footer {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
             text-align: center;
-            padding: 40px 20px;
+        }
+
+        .metric-val {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent-green);
+            margin-top: 5px;
+        }
+
+        .metric-title {
+            font-size: 0.75rem;
             color: var(--text-muted);
-            font-size: 0.85rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            margin-top: 60px;
+            text-transform: uppercase;
+        }
+
+        /* Live Order Ticker Feed */
+        .ticker-container {
+            height: 380px;
+            overflow-y: hidden;
+            background: #070a12;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            font-size: 0.8rem;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            border-left: 2px solid var(--accent-green);
+            padding-left: 8px;
+            animation: textFadeIn 0.3s ease-out;
+        }
+
+        .log-entry.sell {
+            border-left-color: #ef4444;
+        }
+
+        .timestamp {
+            color: var(--text-muted);
+            margin-right: 5px;
+        }
+
+        /* Keyframe Animations */
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        @keyframes textFadeIn {
+            from { opacity: 0; transform: translateX(-5px); }
+            to { opacity: 1; transform: translateX(0); }
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>The Hobbit</h1>
-        <div class="subtitle">An Unexpected Interactive Journey</div>
+        <div class="logo">// APEX_QUANT.sys</div>
+        <div class="system-status">
+            <span class="status-dot"></span> FEED_STATUS: ACTIVE | LATENCY: 3.8ms
+        </div>
     </header>
 
-    <div class="container">
-        <div class="grid">
-            <div class="card">
-                <h2>The Adventure Awaits</h2>
-                <p>Written by J.R.R. Tolkien in 1937, <em>The Hobbit</em> stands as one of the most beloved fantasy novels of all time.</p>
-                <p>The story follows Bilbo Baggins, a quiet hobbit who is swept away from his cozy home in the Shire into a dangerous quest. Alongside the wizard Gandalf and thirteen dwarves, Bilbo must trek to the Lonely Mountain to reclaim their stolen gold from the terrifying dragon, Smaug.</p>
+    <div class="dashboard-grid">
+        <!-- Main Panel: Asset Allocation & Math Engine -->
+        <div class="card">
+            <h2>Portfolio Allocation Optimiser</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+                Adjust structural target weights to calculate real-time theoretical risk-adjusted variances.
+            </p>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Equities (Large Cap Tech)</span>
+                    <span id="weight-stocks-val">50%</span>
+                </div>
+                <input type="range" id="weight-stocks" min="0" max="100" value="50">
             </div>
 
-            <div class="card quote-box">
-                <div>
-                    <h2>Lore & Wisdom</h2>
-                    <p id="quote-text">"In a hole in the ground there lived a hobbit."</p>
-                    <p id="quote-author">— J.R.R. Tolkien</p>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Fixed Income (Sovereign Bonds)</span>
+                    <span id="weight-bonds-val">30%</span>
                 </div>
-                <button class="btn" id="quote-btn">Next Quote</button>
+                <input type="range" id="weight-bonds" min="0" max="100" value="30">
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Alternative Assets (Crypto/Commodities)</span>
+                    <span id="weight-crypto-val">20%</span>
+                </div>
+                <input type="range" id="weight-crypto" min="0" max="100" value="20">
+            </div>
+
+            <div class="metrics-row">
+                <div class="metric-tile">
+                    <div class="metric-title">Expected Return</div>
+                    <div class="metric-val" id="metric-return">11.20%</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-title">Est. Volatility</div>
+                    <div class="metric-val" id="metric-vol">12.50%</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-title">Sharpe Ratio</div>
+                    <div class="metric-val" id="metric-sharpe" style="color: var(--accent-blue);">0.54</div>
+                </div>
             </div>
         </div>
 
+        <!-- Sidebar Panel: HFT Live Feed Simulation -->
         <div class="card">
-            <h2 style="margin-bottom: 20px;">Key Travelers</h2>
-            
-            <div class="character-card">
-                <span class="character-name">Bilbo Baggins</span>
-                <p style="margin: 5px 0 0; font-size: 0.95rem;">A peaceful hobbit who prefers warm meals over adventures, but discovers unexpected courage and wit when it matters most.</p>
-            </div>
-
-            <div class="character-card">
-                <span class="character-name">Gandalf the Grey</span>
-                <p style="margin: 5px 0 0; font-size: 0.95rem;">The wise, occasionally mysterious wizard who sets the entire quest in motion and guides the company through dark dangers.</p>
-            </div>
-
-            <div class="character-card">
-                <span class="character-name">Thorin Oakenshield</span>
-                <p style="margin: 5px 0 0; font-size: 0.95rem;">The proud and determined heir to the Kingdom under the Mountain, obsessed with reclaiming his homeland and treasure.</p>
+            <h2>HFT Algorithmic Execution Log</h2>
+            <div class="ticker-container" id="log-feed">
+                <div class="log-entry"><span class="timestamp">[17:54:01]</span> INIT: Execution routing core initialized...</div>
+                <div class="log-entry"><span class="timestamp">[17:54:02]</span> CALIBRATION: Risk boundaries validated.</div>
             </div>
         </div>
     </div>
 
-    <footer>
-        <p>&copy; 2026 Interactive Web Project | Built with HTML, CSS, and JS</p>
-    </footer>
-
     <script>
-        // Array of book quotes
-        const quotes = [
-            {
-                text: "“In a hole in the ground there lived a hobbit.”",
-                author: "Chapter 1, An Unexpected Party"
-            },
-            {
-                text: "“There is nothing like looking, if you want to find something.”",
-                author: "Chapter 4, Over Hill and Under Hill"
-            },
-            {
-                text: "“Do you wish me a good morning, or mean that it is a good morning whether I want it or not?”",
-                author: "Gandalf, Chapter 1"
-            },
-            {
-                text: "“If more of us valued food and cheer and song above hoarded gold, it would be a merrier world.”",
-                author: "Thorin Oakenshield, Chapter 18"
-            },
-            {
-                text: "“The world is not in your books and maps, it's out there.”",
-                author: "Gandalf"
-            }
-        ];
+        // --- DATA MOCK & PARAMETERS ---
+        // Basic historical metrics for dynamic portfolio math
+        const assets = {
+            stocks: { return: 0.14, vol: 0.18 },
+            bonds: { return: 0.04, vol: 0.05 },
+            crypto: { return: 0.28, vol: 0.45 }
+        };
+        const riskFreeRate = 0.045; // 4.5% benchmark
 
-        const quoteTextElement = document.getElementById('quote-text');
-        const quoteAuthorElement = document.getElementById('quote-author');
-        const quoteBtn = document.getElementById('quote-btn');
+        // Elements
+        const sStocks = document.getElementById('weight-stocks');
+        const sBonds = document.getElementById('weight-bonds');
+        const sCrypto = document.getElementById('weight-crypto');
 
-        // Function to get a random quote
-        function getNewQuote() {
-            // Apply a quick fade-out effect
-            quoteTextElement.style.opacity = 0;
-            quoteAuthorElement.style.opacity = 0;
+        // --- MATH ENGINE & UPDATES ---
+        function calculatePortfolioMetrics() {
+            let wS = parseFloat(sStocks.value) / 100;
+            let wB = parseFloat(sBonds.value) / 100;
+            let wC = parseFloat(sCrypto.value) / 100;
 
-            setTimeout(() => {
-                const randomIndex = Math.floor(Math.random() * quotes.length);
-                const selectedQuote = quotes[randomIndex];
+            // Normalize weights dynamically so they organically scale total pool
+            let totalWeight = wS + wB + wC;
+            if(totalWeight === 0) { wS = 0.33; wB = 0.33; wC = 0.34; totalWeight = 1; }
+            wS /= totalWeight; wB /= totalWeight; wC /= totalWeight;
 
-                quoteTextElement.textContent = selectedQuote.text;
-                quoteAuthorElement.textContent = `— ${selectedQuote.author}`;
+            // Update visible label value indicators
+            document.getElementById('weight-stocks-val').textContent = Math.round(wS * 100) + '%';
+            document.getElementById('weight-bonds-val').textContent = Math.round(wB * 100) + '%';
+            document.getElementById('weight-crypto-val').textContent = Math.round(wC * 100) + '%';
 
-                // Fade back in
-                quoteTextElement.style.opacity = 1;
-                quoteAuthorElement.style.opacity = 1;
-            }, 300);
+            // Linear Expected Return Matrix Multiplication
+            let expReturn = (wS * assets.stocks.return) + (wB * assets.bonds.return) + (wC * assets.crypto.return);
+            
+            // Simplified Portfolio Volatility estimation (assuming low cross-asset correlation vectors)
+            let expVol = Math.sqrt(
+                Math.pow(wS * assets.stocks.vol, 2) + 
+                Math.pow(wB * assets.bonds.vol, 2) + 
+                Math.pow(wC * assets.crypto.vol, 2)
+            );
+
+            // Sharpe Ratio Formula: (Rp - Rf) / Volp
+            let sharpe = (expReturn - riskFreeRate) / expVol;
+
+            // Render to front-end
+            document.getElementById('metric-return').textContent = (expReturn * 100).toFixed(2) + '%';
+            document.getElementById('metric-vol').textContent = (expVol * 100).toFixed(2) + '%';
+            document.getElementById('metric-sharpe').textContent = sharpe.toFixed(2);
         }
 
-        // Attach event listener to button
-        quoteBtn.addEventListener('click', getNewQuote);
+        // Add event listeners to input sliders
+        [sStocks, sBonds, sCrypto].forEach(slider => {
+            slider.addEventListener('input', calculatePortfolioMetrics);
+        });
+
+        // --- ALGO TICKER LOG INJECTION ---
+        const tickers = ['AAPL', 'NVDA', 'MSFT', 'BTC/USD', 'ETH/USD', 'TSLA', 'AMD'];
+        const strategies = ['VWAP', 'TWAP', 'MeanReversion', 'MomentumScale'];
+        const logFeed = document.getElementById('log-feed');
+
+        function generateLiveTradeLog() {
+            const time = new Date().toLocaleTimeString();
+            const ticker = tickers[Math.floor(Math.random() * tickers.length)];
+            const strategy = strategies[Math.floor(Math.random() * strategies.length)];
+            const isBuy = Math.random() > 0.4;
+            const size = Math.floor(Math.random() * 450) + 50;
+            
+            let actionText = isBuy 
+                ? `EXECUTION: Bought ${size} units of ${ticker} via ${strategy} module.`
+                : `LIQUIDATION: Sold ${size} units of ${ticker} via risk-stop matrix.`;
+
+            const newLog = document.createElement('div');
+            newLog.className = 'log-entry' + (isBuy ? '' : ' sell');
+            newLog.innerHTML = `<span class="timestamp">[${time}]</span> ${actionText}`;
+
+            logFeed.insertBefore(newLog, logFeed.firstChild);
+
+            // Cap logs inside window viewport to prevent layout distortion
+            if (logFeed.children.length > 12) {
+                logFeed.removeChild(logFeed.lastChild);
+            }
+        }
+
+        // Continuously fire trading logs at random millisecond intervals
+        setInterval(generateLiveTradeLog, 2500);
     </script>
 </body>
 </html>
